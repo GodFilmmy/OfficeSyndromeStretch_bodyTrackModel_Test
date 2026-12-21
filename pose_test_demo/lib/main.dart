@@ -6,6 +6,8 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
+const int _holdDurationSeconds = 5;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const StretchApp());
@@ -38,7 +40,7 @@ class _StretchScreenState extends State<StretchScreen> {
   bool _cooldown = false;
   bool _correct = false;
   int _completedReps = 0;
-  int _secondsLeft = 10;
+  int _secondsLeft = _holdDurationSeconds;
   Timer? _timer;
   List<Pose> _poses = [];
   double? _leftHipAngle, _leftElbowAngle, _rightHipAngle, _rightElbowAngle;
@@ -151,7 +153,9 @@ class _StretchScreenState extends State<StretchScreen> {
   void _syncTimer(bool good) {
     if (!good) {
       _timer?.cancel();
-      if (_secondsLeft != 10) setState(() => _secondsLeft = 10);
+      if (_secondsLeft != _holdDurationSeconds) {
+        setState(() => _secondsLeft = _holdDurationSeconds);
+      }
       return;
     }
     if (_timer != null) return;
@@ -174,7 +178,12 @@ class _StretchScreenState extends State<StretchScreen> {
       await _stopCameraStream();
       return;
     }
-    setState(() { _completedReps = reps; _cooldown = true; _secondsLeft = 10; _correct = false; });
+    setState(() {
+      _completedReps = reps;
+      _cooldown = true;
+      _secondsLeft = _holdDurationSeconds;
+      _correct = false;
+    });
     await Future<void>.delayed(const Duration(seconds: 2));
     if (mounted) setState(() => _cooldown = false);
   }
@@ -186,7 +195,14 @@ class _StretchScreenState extends State<StretchScreen> {
 
   Future<void> _restart() async {
     _timer?.cancel(); _timer = null;
-    setState(() { _finished = false; _completedReps = 0; _secondsLeft = 10; _cooldown = false; _correct = false; _poses = []; });
+    setState(() {
+      _finished = false;
+      _completedReps = 0;
+      _secondsLeft = _holdDurationSeconds;
+      _cooldown = false;
+      _correct = false;
+      _poses = [];
+    });
     final camera = _camera;
     if (camera != null && !camera.value.isStreamingImages) await camera.startImageStream(_processFrame);
   }
