@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
 const int _holdDurationSeconds = 5;
+const int _targetReps = 5;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -173,8 +174,8 @@ class _StretchScreenState extends State<StretchScreen> {
 
   Future<void> _completeRep() async {
     final reps = _completedReps + 1;
-    if (reps >= 5) {
-      setState(() { _completedReps = 5; _finished = true; _correct = false; });
+    if (reps >= _targetReps) {
+      setState(() { _completedReps = _targetReps; _finished = true; _correct = false; });
       await _stopCameraStream();
       return;
     }
@@ -231,6 +232,8 @@ class _StretchScreenState extends State<StretchScreen> {
         if (_finished)
           Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Finish!', style: TextStyle(fontSize: 44, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Text('$_completedReps / $_targetReps reps  •  ${_holdDurationSeconds}s each', style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 20),
             FilledButton(onPressed: _restart, child: const Text('Restart')),
           ]))
@@ -265,7 +268,7 @@ class _StretchScreenState extends State<StretchScreen> {
           SafeArea(child: Align(alignment: Alignment.topCenter, child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('Stretch  •  $_completedReps / 5', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              Text('Stretch  •  $_completedReps / $_targetReps', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               Container(width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(color: _cooldown ? Colors.blueGrey : (_correct ? Colors.green : Colors.red), borderRadius: BorderRadius.circular(12)),
