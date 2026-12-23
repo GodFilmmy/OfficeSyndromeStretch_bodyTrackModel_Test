@@ -380,6 +380,25 @@ class _StretchScreenState extends State<StretchScreen> {
               if (stretchDone) ...[const SizedBox(height: 14), FilledButton.icon(onPressed: _nextExercise, icon: const Icon(Icons.arrow_forward), label: const Text('NEXT'))],
             ]),
           ))),
+          Positioned(
+            top: 132,
+            right: 12,
+            child: SafeArea(
+              bottom: false,
+              child: _referencePoseCard(
+                _stage == ExerciseStage.armsStretch
+                    ? 'tutorial_pic/Arm_stretches1.jpeg'
+                    : (_movement == HandMovementState.waitingForClose
+                        ? 'tutorial_pic/Chest_fly/CLOSE.jpeg'
+                        : 'tutorial_pic/Chest_fly/OPEN.jpeg'),
+                _stage == ExerciseStage.armsStretch
+                    ? 'ARMS STRETCH'
+                    : (_movement == HandMovementState.waitingForClose
+                        ? 'CLOSE'
+                        : 'OPEN'),
+              ),
+            ),
+          ),
           if (_stage == ExerciseStage.armsStretch)
             Positioned(left: 12, bottom: 24, child: SafeArea(child: Container(padding: const EdgeInsets.all(10), color: Colors.black54,
               child: Text('L shoulder: ${_fmt(_leftHipAngle)}°  elbow: ${_fmt(_leftElbowAngle)}°\nR shoulder: ${_fmt(_rightHipAngle)}°  elbow: ${_fmt(_rightElbowAngle)}°', style: const TextStyle(fontSize: 13))))),
@@ -389,6 +408,37 @@ class _StretchScreenState extends State<StretchScreen> {
   }
 
   String _fmt(double? value) => value?.toStringAsFixed(0) ?? '--';
+
+  Widget _referencePoseCard(String asset, String label) => Container(
+        width: 88,
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          color: Colors.black.withOpacity(.78),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.white70, width: 1),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Image.asset(
+              asset,
+              width: 78,
+              height: 118,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => const SizedBox(
+                width: 78,
+                height: 118,
+                child: Center(child: Icon(Icons.image_not_supported)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+        ]),
+      );
 }
 
 class _HandPose {

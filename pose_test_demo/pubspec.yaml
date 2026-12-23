@@ -59,6 +59,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - tutorial_pic/Arm_stretches1.jpeg
+    - tutorial_pic/Chest_fly/OPEN.jpeg
+    - tutorial_pic/Chest_fly/CLOSE.jpeg
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
