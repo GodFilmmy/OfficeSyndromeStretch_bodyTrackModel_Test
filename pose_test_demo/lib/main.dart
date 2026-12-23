@@ -328,10 +328,20 @@ class _StretchScreenState extends State<StretchScreen> {
           ]))
         else if (camera?.value.isInitialized == true)
           ClipRect(child: LayoutBuilder(builder: (context, constraints) {
-            final viewport = Size(constraints.maxWidth, constraints.maxHeight);
-            final scale = imageSize.isEmpty ? 1.0 : math.max(viewport.width / imageSize.width, viewport.height / imageSize.height);
+            const previewPadding = EdgeInsets.fromLTRB(32, 130, 32, 110);
+            final viewport = Size(
+              math.max(0, constraints.maxWidth - previewPadding.horizontal),
+              math.max(0, constraints.maxHeight - previewPadding.vertical),
+            );
+            final scale = imageSize.isEmpty
+                ? 1.0
+                : math.min(viewport.width / imageSize.width,
+                    viewport.height / imageSize.height);
             final displayed = imageSize * scale;
-            final offset = Offset((viewport.width - displayed.width) / 2, (viewport.height - displayed.height) / 2);
+            final offset = Offset(
+              previewPadding.left + (viewport.width - displayed.width) / 2,
+              previewPadding.top + (viewport.height - displayed.height) / 2,
+            );
             final mirrored = camera!.description.lensDirection == CameraLensDirection.front;
             return Stack(fit: StackFit.expand, children: [
               Positioned(left: offset.dx, top: offset.dy, width: displayed.width, height: displayed.height,
@@ -363,6 +373,10 @@ class _StretchScreenState extends State<StretchScreen> {
                   child: Text(_movementFeedback, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold))),
               ],
               if (_stage == ExerciseStage.armsStretch) ...[const SizedBox(height: 8), Text(_cooldown ? 'Get ready' : 'Hold: $_secondsLeft s', style: const TextStyle(fontSize: 18))],
+              if (_stage == ExerciseStage.armsStretch && !stretchDone) ...[
+                const SizedBox(height: 8),
+                TextButton(onPressed: _nextExercise, child: const Text('Skip to Exercise 2')),
+              ],
               if (stretchDone) ...[const SizedBox(height: 14), FilledButton.icon(onPressed: _nextExercise, icon: const Icon(Icons.arrow_forward), label: const Text('NEXT'))],
             ]),
           ))),
