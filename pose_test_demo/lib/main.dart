@@ -68,7 +68,7 @@ class _StretchScreenState extends State<StretchScreen> {
   final Map<PoseLandmarkType, Offset> _smoothedLandmarks = {};
   _HandPose? _debugHandPose;
   int _stableMilliseconds = 0;
-  DateTime? _closeCandidateLostAt;
+  int _stableAccumulatedMilliseconds = 0;
 
   @override
   void initState() {
@@ -220,48 +220,31 @@ class _StretchScreenState extends State<StretchScreen> {
   }
 
   void _advanceMovement(_HandPose? pose) {
+    final now = DateTime.now();
     if (pose == null) {
-      if (_movement == HandMovementState.waitingForClose && _stableSince != null) {
-        _closeCandidateLostAt ??= DateTime.now();
-        if (DateTime.now().difference(_closeCandidateLostAt!) < const Duration(milliseconds: 180)) {
-          _stableMilliseconds = DateTime.now().difference(_stableSince!).inMilliseconds;
-          return;
-        }
-      }
-      _stableSince = null;
-      _closeCandidateLostAt = null;
-      _stableMilliseconds = 0;
+      _pauseMovementHold(now);
       if (mounted) setState(() => _movementFeedback = 'Step into view so both arms are visible');
       return;
     }
     final wantsOpen = _movement == HandMovementState.waitingForOpen || _movement == HandMovementState.waitingForOpenAgain;
     final desired = wantsOpen ? pose.open : pose.close;
     if (!desired) {
-      if (!wantsOpen && _stableSince != null) {
-        _closeCandidateLostAt ??= DateTime.now();
-        if (DateTime.now().difference(_closeCandidateLostAt!) < const Duration(milliseconds: 180)) {
-          _stableMilliseconds = DateTime.now().difference(_stableSince!).inMilliseconds;
-          return;
-        }
-      }
-      _stableSince = null;
-      _closeCandidateLostAt = null;
-      _stableMilliseconds = 0;
+      _pauseMovementHold(now);
       final message = wantsOpen ? 'Move your hands beside your head' : 'Move your hands closer';
       if (_movementFeedback != message && mounted) setState(() => _movementFeedback = message);
       return;
     }
-    final now = DateTime.now();
-    _closeCandidateLostAt = null;
     _stableSince ??= now;
-    _stableMilliseconds = now.difference(_stableSince!).inMilliseconds;
-    if (now.difference(_stableSince!) < _movementStableDuration) {
+    final elapsed = _stableAccumulatedMilliseconds + now.difference(_stableSince!).inMilliseconds;
+    _stableMilliseconds = elapsed;
+    if (elapsed < _movementStableDuration.inMilliseconds) {
       final feedback = wantsOpen ? 'Hold still…' : 'Correct! Hold still...';
-      if (_movementFeedback != feedback && mounted) setState(() => _movementFeedback = feedback);
+      if (mounted) setState(() => _movementFeedback = feedback);
       return;
     }
     _stableSince = null;
     _stableMilliseconds = 0;
+    _stableAccumulatedMilliseconds = 0;
     setState(() {
       _movementFeedback = 'Correct!';
       switch (_movement) {
@@ -288,6 +271,15 @@ class _StretchScreenState extends State<StretchScreen> {
           break;
       }
     });
+  }
+
+  void _pauseMovementHold(DateTime now) {
+    final started = _stableSince;
+    if (started != null) {
+      _stableAccumulatedMilliseconds += now.difference(started).inMilliseconds;
+      _stableMilliseconds = _stableAccumulatedMilliseconds;
+      _stableSince = null;
+    }
   }
 
   double _angle(PoseLandmark a, PoseLandmark vertex, PoseLandmark c) {
@@ -340,6 +332,8 @@ class _StretchScreenState extends State<StretchScreen> {
       _completedReps = 0;
       _movement = HandMovementState.waitingForOpen;
       _stableSince = null;
+      _stableMilliseconds = 0;
+      _stableAccumulatedMilliseconds = 0;
       _movementFeedback = 'Move your hands beside your head';
       _openPosition = false; _closePosition = false;
     });
@@ -353,6 +347,7 @@ class _StretchScreenState extends State<StretchScreen> {
       _finished = false; _completedReps = 0;
       _secondsLeft = _holdDurationSeconds; _cooldown = false; _correct = false;
       _poses = []; _movement = HandMovementState.waitingForOpen; _stableSince = null;
+      _stableMilliseconds = 0; _stableAccumulatedMilliseconds = 0;
       _movementFeedback = 'Move your hands beside your head'; _openPosition = false; _closePosition = false;
     });
   }
