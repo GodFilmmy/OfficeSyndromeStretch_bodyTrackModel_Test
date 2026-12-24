@@ -271,17 +271,16 @@ class _StretchScreenState extends State<StretchScreen> {
           break;
         case HandMovementState.waitingForClose:
           _movement = HandMovementState.closeDetected;
-          _movement = HandMovementState.waitingForOpenAgain;
-          break;
-        case HandMovementState.waitingForOpenAgain:
-          _movement = HandMovementState.repCompleted;
           _completedReps++;
           if (_completedReps >= _targetReps) {
             _stage = ExerciseStage.allCompleted;
             _finished = true;
           } else {
-            _movement = HandMovementState.waitingForOpen;
+            _movement = HandMovementState.waitingForOpenAgain;
           }
+          break;
+        case HandMovementState.waitingForOpenAgain:
+          _movement = HandMovementState.waitingForClose;
           break;
         case HandMovementState.openDetected:
         case HandMovementState.closeDetected:
